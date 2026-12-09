@@ -6521,7 +6521,8 @@ async function cleanStalePlayers(){
   } catch (e) {}
 }
 // your progress, as saved online
-function currentSave(){ return { v: 2, q: QUEST, bag: bag.filter(i => !CAVE_ITEMS.has(i.name)).map(i => ({ name: i.name, qty: i.qty, s: i.slot })), co: COINS, eq: equipped, xp: SKILL_XP, look, dm: DEMAND, kc: KILLS, farm: FARM_PLOTS.map(p => ({ s: p.s, g: p.g, w: p.w ? 1 : 0, t: p.t, c: p.c || 'Wheat' })), hu: SILK.hutch, wc: FARM_CAN.n, tb: toolbelt, dv: DELVE && !DELVE.done ? DELVE.startXp : null, cd: caveSaveP(), pos: hero ? (CAVE || inCaveZone(hero.position.x, hero.position.z) ? caveExitSpot() : DELVE || inDelveZone(hero.position.x, hero.position.z) ? delveExitSpot() : { x: +hero.position.x.toFixed(1), z: +hero.position.z.toFixed(1) }) : null }; }
+/* nm: the character's name, so the owner can tell saves apart in the database (loading ignores it: the name comes from this browser) */
+function currentSave(){ return { v: 2, nm: ONLINE.name || null, q: QUEST, bag: bag.filter(i => !CAVE_ITEMS.has(i.name)).map(i => ({ name: i.name, qty: i.qty, s: i.slot })), co: COINS, eq: equipped, xp: SKILL_XP, look, dm: DEMAND, kc: KILLS, farm: FARM_PLOTS.map(p => ({ s: p.s, g: p.g, w: p.w ? 1 : 0, t: p.t, c: p.c || 'Wheat' })), hu: SILK.hutch, wc: FARM_CAN.n, tb: toolbelt, dv: DELVE && !DELVE.done ? DELVE.startXp : null, cd: caveSaveP(), pos: hero ? (CAVE || inCaveZone(hero.position.x, hero.position.z) ? caveExitSpot() : DELVE || inDelveZone(hero.position.x, hero.position.z) ? delveExitSpot() : { x: +hero.position.x.toFixed(1), z: +hero.position.z.toFixed(1) }) : null }; }
 // the nearest spot the body fits in, so a saved position is never inside a wall or a building
 function openSpotNear(x, z){
   if (!blocked(x, z) && !hardHit(x, z)) return { x, z };
