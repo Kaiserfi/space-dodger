@@ -381,7 +381,7 @@ function update() {
   const speed = ship.boost > 0 ? 8 : 5.5;
   if (keys.ArrowLeft || keys.a || keys.A) ship.x -= speed;
   if (keys.ArrowRight || keys.d || keys.D) ship.x += speed;
-  if (touchX !== null) ship.x += Math.max(-speed, Math.min(speed, touchX - ship.x));   /* touch steers at the keys' speed (it was 1.5x, so phones moved faster than PCs) */
+  if (touchX !== null) ship.x += Math.max(-speed*1.5, Math.min(speed*1.5, touchX - ship.x));
   if (ship.twin && ship.wing < 34) ship.wing += 2;   // second ship slides out beside you
   ship.x = Math.max(20, Math.min(W-20-ship.wing, ship.x));
   ['shield','boost','rapid','inv'].forEach(k => { if (ship[k] > 0) ship[k]--; });
@@ -989,7 +989,7 @@ function crawlerUpdate() {
   if (keys.ArrowUp || keys.w || keys.W) dy--;
   if (keys.ArrowDown || keys.s || keys.S) dy++;
   c.px += dx * sp; c.py += dy * sp;
-  if (crawlerPtr) { c.px += Math.max(-sp, Math.min(sp, crawlerPtr.x - c.px)); c.py += Math.max(-sp, Math.min(sp, crawlerPtr.y - c.py)); }   /* touch moves at the keys' speed (it was 2x) */
+  if (crawlerPtr) { c.px += Math.max(-9, Math.min(9, crawlerPtr.x - c.px)); c.py += Math.max(-9, Math.min(9, crawlerPtr.y - c.py)); }
   c.px = Math.max(16, Math.min(W - 16, c.px));
   c.py = Math.max(crZoneTop() + 14, Math.min(crZoneBottom() - 16, c.py));
   // manual fire: hold SPACE or the FIRE button; up to 3 shots on screen, like the original
