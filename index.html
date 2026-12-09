@@ -1397,7 +1397,15 @@ function drawBoard() {
   if (Math.floor(Date.now()/500)%2) glowText('PRESS SPACE OR TAP', W/2, 676, 16, '#fff', 'center', 8);
 }
 
-(function loop(){ if (state === 'hub' && AC && !musicOn) playTrack('hub'); if (state.startsWith('snake')) snakeUpdate(); else if (state.startsWith('crawler')) crawlerUpdate(); else update(); draw(); requestAnimationFrame(loop); })();
+// The games move a fixed amount each step, so the steps are timed by the clock: 60 a second whatever the screen. Stepping once per screen
+// refresh ran everything twice as fast on 120 Hz phones (the Android app opens this page). A slow device catches up a few steps at a time.
+const STEP_MS = 1000 / 60; let stepAcc = 0, stepLast = performance.now();
+(function loop(now){
+  now = now || performance.now(); stepAcc += Math.min(250, Math.max(0, now - stepLast)); stepLast = now;   /* a long pause (a hidden tab) doesn't fast-forward */
+  if (state === 'hub' && AC && !musicOn) playTrack('hub');
+  let n = 0; while (stepAcc >= STEP_MS && n < 8) { if (state.startsWith('snake')) snakeUpdate(); else if (state.startsWith('crawler')) crawlerUpdate(); else update(); stepAcc -= STEP_MS; n++; }
+  if (n === 8) stepAcc = 0;
+  draw(); requestAnimationFrame(loop); })();
 </script>
 <script src="update-check.js"></script>
 </body>
