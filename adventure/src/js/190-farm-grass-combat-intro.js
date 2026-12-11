@@ -157,7 +157,7 @@ function animalSound(kind, vol = 1){
 // A fixed set of blades always surrounds the camera: each blade wraps round the square it lives in, so the field never ends.
 // A mask painted over the map keeps grass off paths, floors, the green, the river and the farm field, and shortens it round the village.
 let grass = null;
-const GM = { x0: -124, x1: 110, z0: -112, z1: 96, ppu: 2 };   /* z0 reaches the north's hills, so its lake and stream can be kept clear */
+const GM = { x0: -124, x1: 121, z0: -112, z1: 121, ppu: 2 };   /* z0 reaches the north's hills, so its lake and stream can be kept clear; x1 and z1 reach the map's east and south edges (a mask that stopped short smeared its last row and column into long stripes past Jory's shack and the farm road's end) */
 let grassMask = null;
 const WOODS_PATH = [[-84, 6], [-88, 7.2], [-91.5, 11.5], [-94, 16], [-97.2, 19.4], [-101, 17.6], [-104.4, 19.4]];   // the worn footpath in the western woods, out to the stream's stepping stones
 function grassMaskTexture(){
@@ -184,7 +184,7 @@ function grassMaskTexture(){
   g.fillRect(X(FISH_SHACK.x - 4.5), Z(FISH_SHACK.z - 3.5), 9 * GM.ppu, 7 * GM.ppu);   // Jory's shack
   g.fillRect(X(BARRACKS.x0 - 1.5), Z(BARRACKS.z0 - 1.5), (BARRACKS.jx1 - BARRACKS.x0 + 3) * GM.ppu, (BARRACKS.z1 - BARRACKS.z0 + 3) * GM.ppu);   // the barracks and the jail
   if (FARMLAND) for (const pt of FARMLAND.patches) g.fillRect(X(pt.x - 2.2), Z(pt.z - 2.2), 4.4 * GM.ppu, 4.4 * GM.ppu);   // the farming patches
-  for (let pz = -20; pz < 98; pz += 0.5) for (let px = pz > -9 ? -118 : GM.x0; px < (pz > -9 ? -64 : GM.x1); px += 0.5) {   // the water and its muddy banks
+  for (let pz = -20; pz < 121; pz += 0.5) for (let px = pz > -9 ? -118 : GM.x0; px < (pz > -9 ? -64 : GM.x1); px += 0.5) {   // the water and its muddy banks
     if (waterSD(px, pz) < 0.4) g.fillRect(X(px), Z(pz), GM.ppu * 0.5 + 1, GM.ppu * 0.5 + 1); }
   /* the north, across the river: grass on the meadow, thinning as it gets drier and stonier towards the hills, none on the hills
      themselves (their bare rock shows) or the gravel round the iron rocks; then its lake, stream, banks and dirt tracks are cut out */
