@@ -11,7 +11,7 @@ function applyPower(){
 }
 for (const ev of ['pointerdown', 'pointermove', 'wheel', 'keydown']) addEventListener(ev, () => { POWER.input = performance.now(); }, { passive: true });
 // is anything happening that's worth drawing smoothly?
-function busyNow(now){ return now - POWER.input < 2500 || walkTarget || FIGHT || chop.rec || smelting || cooking || smithing || fishing || farmBusy || milling || spinning || bandaging || (typeof DELVE !== 'undefined' && DELVE) || CAVE || Object.keys(remote).length > 0 && Object.values(remote).some(r => Math.hypot(r.tx - r.sprite.position.x, r.tz - r.sprite.position.z) > 0.05); }
+function busyNow(now){ return now - POWER.input < 2500 || walkTarget || FIGHT || chop.rec || smelting || cooking || smithing || fishing || farmBusy || milling || spinning || brewing || bandaging || (typeof DELVE !== 'undefined' && DELVE) || CAVE || Object.keys(remote).length > 0 && Object.values(remote).some(r => Math.hypot(r.tx - r.sprite.position.x, r.tz - r.sprite.position.z) > 0.05); }
 function shouldDraw(now){
   if (!SETTINGS.saver) return true;
   const gap = busyNow(now) ? 33 : 66;   // about 30 a second while something's happening, 15 when all is still
@@ -50,7 +50,7 @@ function simStep(){
   updateCellar(); updateDelve(); updateCave();
   updateTrade();
   updateFarmPose();
-  updateMilling(); updateSpinning(); updateBandage(); updateGround(); renderPartyFrames();
+  updateMilling(); updateSpinning(); updateBrewing(); updateBandage(); updateGround(); renderPartyFrames();
   updateDrops();
   updateTorch();
   checkDialogDistance();

@@ -211,3 +211,6 @@
   .tabIcon:hover, #logoutBtn:hover, #lookBtn:hover { transform:translateY(-1px); border-color:#f0c35a !important; }
   #hint, #toast, #chatLog { backdrop-filter:blur(3px); box-shadow:0 3px 10px rgba(0,0,0,.35); }
   .bagHead, #dlgName, .crBox h2 { letter-spacing:.5px; text-shadow:0 1px 0 #000; }
+  /* the Slayer's Dawn boost: a small badge with the time left, under the Change look button */
+  #dawnHud { position:fixed; top:52px; right:64px; z-index:20; display:none; align-items:center; gap:4px; padding:3px 8px 3px 4px; border-radius:8px; border:1px solid #a07a3c; background:rgba(30,20,10,.85); color:#f6d98a; font:13px Georgia, serif; pointer-events:none; }
+  #dawnHud svg { width:20px; height:20px; }

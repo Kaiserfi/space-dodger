@@ -254,7 +254,7 @@ function followCharacter(){
 
 // ----- the Stats tab: our own skill list and summaries -----
 const HP = { cur: 10 };   // your current health; the most is your Hitpoints level
-const SKILL_XP = {Melee: 0, Hitpoints: 1154, Woodcutting: 0, Mining: 0, Fishing: 0, Smithing: 0, Cooking: 0, Firemaking: 0, Farming: 0, Crafting: 0};   // everyone starts at level 1, and Hitpoints at 10
+const SKILL_XP = {Melee: 0, Hitpoints: 1154, Woodcutting: 0, Mining: 0, Fishing: 0, Smithing: 0, Cooking: 0, Firemaking: 0, Farming: 0, Crafting: 0, Alchemy: 0};   // everyone starts at level 1, and Hitpoints at 10
 /* the phone game's XP curve (RuneScape's), capped at 99: XP_AT[l] is where level l starts (level 10 is 1154, 99 is 13,034,431) */
 const XP_AT = [0, 0]; for (let l = 2, pts = 0; l <= 100; l++) { pts += Math.floor(l - 1 + 300 * Math.pow(2, (l - 1) / 7)); XP_AT[l] = Math.floor(pts / 4); }
 const levelOf = xp => { let l = 1; while (l < 99 && xp >= XP_AT[l + 1]) l++; return l; };

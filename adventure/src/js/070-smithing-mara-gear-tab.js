@@ -132,6 +132,7 @@ document.getElementById('bagGrid').addEventListener('click', e => {
   if (it && FOOD[it.name]) { eatReadyAt = performance.now() + EAT_DELAY; if (FIGHT) FIGHT.nextP = Math.max(FIGHT.nextP, performance.now() + EAT_DELAY);   /* and eating in a fight holds back your next swing */
     startEatAnim(); removeItem(it.name, it); /* the very piece you clicked */ const before = HP.cur; HP.cur = Math.min(maxHp(), HP.cur + (HEALS[it.name] || 0)); showToast((/'s /.test(it.name) ? `You eat ${it.name}.` : `You eat the ${it.name.toLowerCase()}.`) + (HP.cur > before ? ` (+${HP.cur - before} health)` : '')); eatSound(); if (FIGHT) FIGHT.nextP = Math.max(FIGHT.nextP, performance.now() + 1200); renderStats(); return; }
   if (it && it.name === 'Bandage') { startBandage(it); return; }
+  if (it && alchItemClick(it)) return;   /* potions: drink them */
   if (it && ITEMS[it.name]) equip(it.name);
 });
 
