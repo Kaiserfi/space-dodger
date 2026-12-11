@@ -56,6 +56,7 @@ The game is one three.js module script, kept as **source pieces in `adventure/sr
 | `320-trading` | player menus and trading |
 | `330-bonfire-night-database-phrase` | the bonfire night's setup; **all the database code**: the one live feed (`startLive`, `liveFeed`), shared monsters (`mobPath`); the secret phrase |
 | `340-bonfire-night-people-fire-raid` | the night's villagers, the fire, sitting, goblins, graves, the host |
+| `325-alchemy` | Alchemy: Maud's hut furnishings (`furnishAlchemy`), the alembics and brewing (`POTIONS`, `brewing`), Slayer's Dawn (`potionBoost`), the herbs' and drops' icons and ground models (`alchGround`) |
 | `345-cave-dungeon` | the cave dungeon (`CAVE`, `CAVE_P`, rooms, puzzles, its creatures, its ambience) |
 | `350-bonfire-night-each-frame` | the bonfire night's each-frame update |
 | `990-join-and-boot` | the join button, `bootOnline(); frame();` |
@@ -171,6 +172,23 @@ It is a RuneScape-style village game based on the owner's phone game, **Idle Tap
 - Levels come from `levelOf(xp)` and the RuneScape-style table `XP_AT`, no longer `1 + floor(sqrt(xp / 25))`: tests that set a level must search `levelOf` for the XP, not use the old formula. Hitpoints starts at level 10 (1154 XP). Combat level is `(Melee × 2 + Hitpoints) / 3`.
 - Farm monsters are passive and drop no coins (meat and feathers only). Their stats come from ITAP's farm biome (`MONSTER_TYPES`).
 - **Fighting distance depends on the monster's size** (`reachOf`: farmer 3.0, cow 2.8, others 2.3), so a full-sized foe never stands inside the hero's head.
+
+### Alchemy (`325-alchemy.js`)
+
+- **Maud's hut** is a village house (`house(36, 66, 5.2, 4, ..., Math.PI, furnishAlchemy)` in `210`, door facing the smithy road, at the spot the owner picked by the quarry). It's furnished while the village is built, before `325`'s constants exist, so its state is kept by `alchState()` and Maud's lines come from `maudNpc()`. The ground under it is flattened in `020`. Its windows and smoke are green; the house's own glass is recoloured, so it still glows at night.
+- **Maud** (a placeholder name until the owner picks one) stands at her own alembic on the back wall. She has no shop and no quest yet; her quest ("A Spark of Dawn": find her, a chicken's eye, Barleaf from Tilly's seeds, brew it) is planned, not built.
+- **Brewing:** players use the two spare alembics on the west wall (no vials, the owner's choice). One herb and one creature part make a potion (`POTIONS`, Idle Tap Adventure's times and XP: Slayer's Dawn 75 XP, WindWalk 35). It shares `#smeltBar`, loops the phone game's boiling sound (`ALEMBIC_MP3`, the owner's file, stopped the moment brewing stops), carries on while there are ingredients, and stops on a walk, a fight, a full bag, or moving away. Merged into three meshes (`solid`, `glow`, `glass`) apart from the clickable parts.
+- **Slayer's Dawn** (Barleaf + Chicken's eye, Alchemy 1 here; 10 in ITAP, lowered because WindWalk waits): drinking it gives +10 Melee for 3 minutes (`potionBoost()` in `playerRolls`), shown by the `#dawnHud` badge. Not saved.
+- **WindWalk** (Dandeweft leaf + Rat's tail) can be brewed and sold, but not drunk: its effect waits until the owner decides how Agility works.
+- **Herbs:** Dandeweft (Farming 1) and Barleaf (Farming 8) are crops (`SEEDS`, `CROPS`, `cropStages`). Their seeds come only from Tilly (the owner removed them as drops). Tilly buys the herbs, seeds and eyes; Mara buys tails and potions.
+- **Drops:** chickens drop Chicken's eye (70%, 1 to 5), giant rats Rat's tail (72%, 1 to 5), as in ITAP. A drop's fourth number is its chance.
+- **Tested:** `tools/tests/alchemy.js` (the hut, the door, a path in, brewing both potions, walking off, the boost, the seed menu, pictures).
+
+### Planned later (the owner's notes)
+
+- **Trade improves with each biome:** once a player unlocks the next biome, a game message says the village's trade has improved, and every village shop adds that tier's items.
+- **Dunmore gets a shop at the smithy:** a wooden sword and shield for now, more as biomes unlock.
+- **Agility:** to be discussed; WindWalk and its effect wait on it.
 
 ### Planned: Fletching and Archery (agreed with the owner, not built yet)
 
@@ -296,13 +314,13 @@ Seven additions, each placed where that trade would really sit and joined to the
   - **Granary:** a stern reeve NPC. Players donate wheat and flour to a shared village total; filling it starts a festival (double Farming XP and a feast at the bonfire).
   - **Tanner:** cowhide (a new cow drop) is tanned into leather for leather armour, the archer's light set. It sits under Crafting.
   - **Carpenter and fletcher:** the home of **Fletching**, the step before Archery (see the archery plan above). A bowyer-carpenter teaches it and sells knives, bowstrings and shafts. Quest idea: the guards need bows, which unlocks Archery.
-  - **Potter, cooper and alchemist:** the cooper makes barrels (tavern and granary quests). The potter makes vials, which makes this yard the way into **Alchemy** (as in ITAP): an herbalist alchemist turns herbs (aloe plus new ones), honey and fruit into potions (heal over time, Melee boosts).
+  - **Potter and cooper:** the cooper makes barrels (tavern and granary quests). Alchemy is built now, at Maud's hut by the quarry (see Alchemy), with no vials.
   - **Orchard and beehives:** apples (cider, apple pie for Cooking) and honey and wax (candles, Alchemy).
 - **Order to build:**
   1. Tavern.
   2. Carpenter and fletcher, with Fletching.
   3. Tanner and leather.
-  4. Potter, alchemist and Alchemy.
+  4. Potter and cooper (Alchemy is done).
   5. Chapel, granary and orchard.
 - **Later idea from the owner:** tree growing. Plant saplings, grown from seeds or bought, that become choppable trees or fruit trees over time; it would tie the orchard to Farming and Woodcutting.
 

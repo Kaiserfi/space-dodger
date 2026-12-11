@@ -381,7 +381,7 @@ function updateOnline(){
     else if (act && act.k === 'farm' && !moving) farmPose(r.sprite, act.f, t - r.actAt);
     else if (act && act.k === 'mill' && !moving) poseChibi(r.sprite, 'pour', 0);
     else if (act && act.k === 'talk' && !moving) { const nb = BARKERS.find(b => b.rec.name === act.n); if (nb) r.yaw = yawTo(nx, nz, nb.rec.x, nb.rec.z); poseChibi(r.sprite, 'idle', 0); }
-    else poseChibi(r.sprite, act && (act.k === 'smelt' || act.k === 'spin' || act.k === 'heal' || act.k === 'hutch' || act.k === 'cook' || act.k === 'smith' || act.k === 'fish' || act.k === 'farm') ? 'work' : (moving ? 'walk' : 'idle'), r.tick / 60);
+    else poseChibi(r.sprite, act && (act.k === 'smelt' || act.k === 'spin' || act.k === 'brew' || act.k === 'heal' || act.k === 'hutch' || act.k === 'cook' || act.k === 'smith' || act.k === 'fish' || act.k === 'farm') ? 'work' : (moving ? 'walk' : 'idle'), r.tick / 60);
     turnChibi(r.sprite, r.yaw);
     { const away = !sameWorld(r); r.sprite.visible = !away; if (away) { r.label.style.display = 'none'; r.bubbleEl.style.display = 'none'; if (r.hpBar) r.hpBar.style.display = 'none'; continue; } }   /* down in their own cellar */
     if (r.st >= 0 && seatRemote(r)) continue;   // sat on a bench at the bonfire

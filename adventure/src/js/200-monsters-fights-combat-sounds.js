@@ -111,21 +111,23 @@ function monsterPose(m, mode, k = 0){
 function combatLevel(){ return Math.floor((levelOf(SKILL_XP.Melee) * 2 + levelOf(SKILL_XP.Hitpoints)) / 3); }
 function maxHp(){ return levelOf(SKILL_XP.Hitpoints); }
 const MONSTERS = [];
+/* the farm biome's drops from Idle Tap Adventure: [item, fewest, most, chance (always, if left out)] */
+const RAT_DROPS = [["Rat's tail", 1, 5, 0.72]];
 const MONSTER_TYPES = {
   goblin: { name: 'Goblin', level: 2, hp: 6, melee: 1, atk: 0, def: 0, maxHit: 1, speed: 2600, respawn: 25000, snd: 'goblin' },
   // the farm biome, from Idle Tap Adventure's monster list (hit points and max hits as there)
-  chicken: { name: 'Chicken', level: 1, hp: 5, melee: 1, atk: 0, def: 0, maxHit: 1, speed: 2800, respawn: 20000, snd: 'chicken', coins: [0, 0], drops: [['Raw chicken', 1, 1], ['Feathers', 5, 15]] },
+  chicken: { name: 'Chicken', level: 1, hp: 5, melee: 1, atk: 0, def: 0, maxHit: 1, speed: 2800, respawn: 20000, snd: 'chicken', coins: [0, 0], drops: [['Raw chicken', 1, 1], ['Feathers', 5, 15], ["Chicken's eye", 1, 5, 0.7]] },
   cow: { name: 'Cow', level: 2, hp: 15, melee: 2, atk: 2, def: 1, maxHit: 1, speed: 3000, respawn: 30000, snd: 'cow', coins: [0, 0], drops: [['Raw beef', 1, 1]] },
-  rat: { name: 'Giant Rat', level: 3, hp: 10, melee: 2, atk: 2, def: 2, maxHit: 2, speed: 2400, respawn: 25000, snd: 'rat', coins: [0, 0] },
+  rat: { name: 'Giant Rat', level: 3, hp: 10, melee: 2, atk: 2, def: 2, maxHit: 2, speed: 2400, respawn: 25000, snd: 'rat', coins: [0, 0], drops: RAT_DROPS },
   // the north: bigger, bolder giant rats that come for you (aggro: they chase anyone whose combat level is at most twice theirs plus one, and leave stronger players alone)
-  hillRat: { name: 'Giant Rat', model: 'rat', level: 6, hp: 20, melee: 6, atk: 5, def: 5, maxHit: 2, speed: 2400, respawn: 30000, snd: 'rat', coins: [2, 8], aggro: true },
-  caveRat: { name: 'Giant Rat', model: 'rat', level: 9, hp: 28, melee: 9, atk: 8, def: 8, maxHit: 3, speed: 2300, respawn: 35000, snd: 'rat', coins: [4, 14], aggro: true, scale: 1.2 },
+  hillRat: { name: 'Giant Rat', model: 'rat', level: 6, hp: 20, melee: 6, atk: 5, def: 5, maxHit: 2, speed: 2400, respawn: 30000, snd: 'rat', coins: [2, 8], aggro: true, drops: RAT_DROPS },
+  caveRat: { name: 'Giant Rat', model: 'rat', level: 9, hp: 28, melee: 9, atk: 8, def: 8, maxHit: 3, speed: 2300, respawn: 35000, snd: 'rat', coins: [4, 14], aggro: true, scale: 1.2, drops: RAT_DROPS },
   farmer: { name: 'Angry Farmer', level: 10, hp: 25, melee: 10, atk: 10, def: 10, maxHit: 3, speed: 2400, respawn: 60000, snd: 'farmer', coins: [0, 0] },
 };
 // the classic accuracy roll: compare an attack roll against a defence roll
 function hitChance(attRoll, defRoll){ return attRoll > defRoll ? 1 - (defRoll + 2) / (2 * (attRoll + 1)) : attRoll / (2 * (defRoll + 1)); }
 function playerRolls(){
-  const lv = levelOf(SKILL_XP.Melee) + 8, atk = gearBonus('atk'), def = gearBonus('def');
+  const lv = levelOf(SKILL_XP.Melee) + potionBoost() + 8, atk = gearBonus('atk'), def = gearBonus('def');
   return { att: lv * (atk + 64), def: lv * (def + 64), maxHit: Math.max(1, Math.floor(1 + lv * (atk + 64) / 450)) };
 }
 function monsterRolls(t){ const lv = t.melee + 8; return { att: lv * (t.atk + 64), def: lv * (t.def + 64), maxHit: t.maxHit }; }
@@ -250,7 +252,7 @@ function killMonster(m){
   const dx = m.x, dz = m.z;   /* as in RuneScape, the drop lands where it fell: yours alone for a minute, then anyone's, gone after two */
   setTimeout(() => {
     if (coins > 0) dropToGround('Coins', coins, dx, dz, true, true);
-    for (const [name, lo, hi] of m.t.drops || []) dropToGround(name, lo + Math.floor(Math.random() * (hi - lo + 1)), dx, dz, true, true);
+    for (const [name, lo, hi, ch] of m.t.drops || []) if (ch === undefined || Math.random() < ch) dropToGround(name, lo + Math.floor(Math.random() * (hi - lo + 1)), dx, dz, true, true);
     showToast(`The ${m.t.name.toLowerCase()} is defeated!`);
   }, 900);
   endFight();

@@ -92,6 +92,7 @@ function populateVillage(){
   const h4 = house(-30, 40, 5.5, 4.5, 0x7a6a5a, 0x6a3a2a, Math.PI / 2);   // turned, with its doorway facing the hall
   const smithyHouse = house(38, 46, 6, 5, 0x8a6a4a, 0x5a3a2a, 0, furnishSmithy);   // the smithy, its own building
   const store = house(-75, 52, 4.5, 3.8, 0x8a7a6a, 0x3a6a5a, Math.PI / 2, furnishStore);
+  const alchHut = house(36, 66, 5.2, 4, 0x7a8a6a, 0x587a5e, Math.PI, furnishAlchemy);   // Maud's hut by the quarry, where Alchemy is done, its door facing the smithy road
   buildBarracks();   // the guards' barracks and the jail, south-west of the bonfire
   buildFishShop();   // Jory's fishing shack, by the pond   // Mara's general store, out in the open ground to the south-west, its door facing east
   // the roads: one network from the village green, each house reached by its front door
@@ -102,7 +103,7 @@ function populateVillage(){
     const fx = Math.abs(dx) > Math.abs(dz) ? Math.sign(dx) : 0, fz = fx ? 0 : Math.sign(dz);   // the door faces along one axis
     return [h.door.x + fx * n, h.door.z + fz * n]; };
   greenSquare(G[0], G[1]);                                             // the cobbled green round the well
-  for (const h of [h1, h2, h3, h4, smithyHouse, store]) { const dx = h.door.x - h.x, dz = h.door.z - h.z, fx = Math.abs(dx) > Math.abs(dz) ? Math.sign(dx) : 0;
+  for (const h of [h1, h2, h3, h4, smithyHouse, store, alchHut]) { const dx = h.door.x - h.x, dz = h.door.z - h.z, fx = Math.abs(dx) > Math.abs(dz) ? Math.sign(dx) : 0;
     doorStep(h.door.x, h.door.z, fx, fx ? 0 : Math.sign(dz)); }   // a stone step at every door
   roadPath([G, [-48, 7], out(h1), D(h1)]);                             // the far west house
   roadPath([G, [-28, 5], out(h3), D(h3)]);                             // the north house
@@ -112,7 +113,8 @@ function populateVillage(){
   roadPath([out(h1), [-62, 9], [-72, 7], [-84, 6]]);                   // west past the first house to the woods
   roadPath([G, [-24, 12], [-6, 14], [6, 13], [14.5, 12]]);              // east to the hall door
   roadPath([[14.5, 12], [22, 16], [26, 30], [26, 54], [30, 58], out(smithyHouse), D(smithyHouse)]);   // the smithy, out to the south-east
-  roadPath([[26, 54], [23, 59], [QUARRY.x + 8.6, QUARRY.z - 9.6]]);   // south-west to the quarry gate
+  roadPath([[26, 54], [23, 59], [QUARRY.x + 8.6, QUARRY.z - 9.6]]);
+  roadPath([[32, 57.6], out(alchHut, 1.2), D(alchHut)]);   // a step off the smithy road to Maud's door   // south-west to the quarry gate
   roadPath([G, [-34, -2], [-36, -9.5]]);                               // north to the fishing bank
   roadPath([[-13, 13.2], [-11.5, 6], [-10, -2], [-10, -10.4]]);         // off the hall road, north to the bridge, clear of the north house
   roadPath([[-58, 51], [-61, 60], [-66, 69], [-72.5, 78]]);            // south from the back lane to the pond

@@ -78,9 +78,9 @@ const gp = groundGeo.attributes.position;
 for (let i = 0; i < gp.count; i++) {
   const x = gp.getX(i), z = gp.getZ(i);
   const inHall = Math.abs(x - 16) < 11.2 && Math.abs(z - 2) < 9.8;   // the hall's floor sits on flat ground
-  const inVillage = (x > -110 && x < 62 && z > -11.6 && z < 60) || (x > -54 && x < -8 && z > 56 && z < 88) || (x > 58 && x < 112 && z > -11 && z < 84);   // the village, the fields, the pens and the ruined farm   // the village, and the new fields and windmill east of the farm   // the village and its roads are flat, so the paths lie on the ground   // the village is flat, so grass cannot poke through the houses
+  const inVillage = (x > -110 && x < 62 && z > -11.6 && z < 60) || (x > -54 && x < -8 && z > 56 && z < 88) || (x > 58 && x < 112 && z > -11 && z < 84) || (x > 27 && x < 45 && z > 57 && z < 73.5);   /* and Maud's hut by the quarry */   // the village, the fields, the pens and the ruined farm   // the village, and the new fields and windmill east of the farm   // the village and its roads are flat, so the paths lie on the ground   // the village is flat, so grass cannot poke through the houses
   const qd = Math.hypot(x - QUARRY.x, z - QUARRY.z);   // the quarry floor is dug level
-  if (qd < 17) { gp.setY(i, qd < 14 ? -0.02 : (Math.sin(x * 0.2) * 0.12 + Math.cos(z * 0.17) * 0.12) * (qd - 14) / 3); continue; }
+  if (qd < 17 && !(x > 27 && x < 45 && z > 57 && z < 73.5)) { gp.setY(i, qd < 14 ? -0.02 : (Math.sin(x * 0.2) * 0.12 + Math.cos(z * 0.17) * 0.12) * (qd - 14) / 3); continue; }
   let y = inHall || inVillage ? 0 : Math.sin(x * 0.2) * 0.12 + Math.cos(z * 0.17) * 0.12;
   if (z < -19.5) { const hh = Math.max(hillH(x, z), spurH(x, z)); y = hh > 0.05 ? hh : y * 0.5; }   /* the north: a flat floor to walk on, and the hills and knolls */
   if (WATER_RECTS.some(([x0, x1, z0, z1]) => x > x0 - 1 && x < x1 + 1 && z > z0 - 1 && z < z1 + 1)) {   // round the water: never dip below its surface on dry land, and slope into it at the banks

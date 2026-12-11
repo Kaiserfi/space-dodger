@@ -34,7 +34,7 @@ function buildFarmland(){
       const ear = add(new THREE.ConeGeometry(0.09, 0.36, 5), 0xe0b850, px, 1.55, pz, g); ear.rotation.x = Math.PI; crops[3].push(ear); }
     for (const list of crops) for (const m of list) m.visible = false;
     const pt = { x, z, g, bed, furrows, crops, grassy, soil, wet, i: F.patches.length };
-    pt.sets = { Wheat: crops, Aloe: cropStages('Aloe', g), Mulberry: cropStages('Mulberry', g) };
+    pt.sets = { Wheat: crops, Aloe: cropStages('Aloe', g), Mulberry: cropStages('Mulberry', g), Dandeweft: cropStages('Dandeweft', g), Barleaf: cropStages('Barleaf', g) };
     g.userData = { action: 'Till', name: 'Farming patch', rec: { kind: 'patch', state: 'standing', x, z, onClick: () => patchClick(pt) } }; trees.push(g);
     F.patches.push(pt);
   }
@@ -119,14 +119,25 @@ function cropStages(kind, parent){
       const c = new THREE.Color(col), n = g.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) { a[i * 3] = c.r; a[i * 3 + 1] = c.g; a[i * 3 + 2] = c.b; }
       g.setAttribute('color', new THREE.BufferAttribute(a, 3)); for (const k of Object.keys(g.attributes)) if (k !== 'position' && k !== 'normal' && k !== 'color') g.deleteAttribute(k); parts.push(g); };
     const stage = fill => { parts.length = 0; fill(); return mergeGeometries(parts); };
-    const seeds = () => { for (let k = 0; k < 4; k++) for (let j = 0; j < 5; j++) piece(new THREE.SphereGeometry(0.06, 5, 4), kind === 'Aloe' ? 0x8a9a60 : 0x6a3a50, -1.4 + j * 0.7, 0.3, -1.3 + k * 0.87); };
-    const spots = kind === 'Aloe' ? [[-1.1, -0.85], [0, -0.85], [1.1, -0.85], [-1.1, 0.85], [0, 0.85], [1.1, 0.85]] : [[-0.85, 0], [0.85, 0]];
+    const seeds = () => { for (let k = 0; k < 4; k++) for (let j = 0; j < 5; j++) piece(new THREE.SphereGeometry(0.06, 5, 4), { Aloe: 0x8a9a60, Dandeweft: 0xb8b890, Barleaf: 0x5a4a2a }[kind] || 0x6a3a50, -1.4 + j * 0.7, 0.3, -1.3 + k * 0.87); };
+    const spots = kind === 'Aloe' || kind === 'Dandeweft' ? [[-1.1, -0.85], [0, -0.85], [1.1, -0.85], [-1.1, 0.85], [0, 0.85], [1.1, 0.85]] : [[-0.85, 0], [0.85, 0]];
     let geos;
     if (kind === 'Aloe') {
       const rosette = (n, len, w, lean, col) => { for (const [x, z] of spots) for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2 + x; piece(new THREE.ConeGeometry(w, len, 4).translate(0, len / 2, 0), i % 2 ? col : 0x5a9070, x, 0.22, z, Math.cos(a) * lean, 0, -Math.sin(a) * lean, 1, 1, 0.55); }
         for (const [x, z] of spots) piece(new THREE.ConeGeometry(w * 0.8, len * 0.9, 4).translate(0, len * 0.45, 0), col, x, 0.22, z); };
       geos = [stage(seeds), stage(() => rosette(3, 0.3, 0.05, 0.4, 0x7ab088)), stage(() => rosette(5, 0.6, 0.09, 0.55, 0x6aa080)),
         stage(() => { rosette(7, 1.0, 0.14, 0.7, 0x7ab590); for (const [x, z] of spots) for (let i = 0; i < 5; i++) { const a = i * 1.3 + x; piece(new THREE.SphereGeometry(0.03, 4, 3), 0xd8f0d8, x + Math.sin(a) * 0.28, 0.55, z + Math.cos(a) * 0.28); } })];
+    } else if (kind === 'Dandeweft') {   /* soft pale leaves with white edges, and at the end fluffy white seed heads */
+      const tuft = (n, len, col) => { for (const [x, z] of spots) for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2 + x * 2, lean = 0.5 + (i % 2) * 0.2;
+          piece(new THREE.SphereGeometry(len * 0.32, 6, 4).scale(0.55, 0.12, 1).translate(0, 0, len * 0.4), i % 2 ? col : 0xe8f0d8, x, 0.24 + len * 0.1, z, -0.25, a, 0); } };
+      geos = [stage(seeds), stage(() => tuft(4, 0.5, 0x8ac060)), stage(() => tuft(6, 0.8, 0x7ab858)),
+        stage(() => { tuft(7, 1.0, 0x6aae50); for (const [x, z] of spots) { piece(new THREE.CylinderGeometry(0.025, 0.03, 0.7, 4), 0x8aa860, x, 0.55, z); piece(new THREE.IcosahedronGeometry(0.2, 1), 0xf6f6ee, x, 0.95, z); } })];
+    } else if (kind === 'Barleaf') {   /* a low dark bush of spiky leaves with brown edges */
+      const holly = (n, r, h) => { for (const [x, z] of spots) { for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2 + z, y = 0.25 + h * (0.4 + (i % 3) * 0.25);
+            piece(new THREE.OctahedronGeometry(r, 0).scale(1, 0.18, 0.55), i % 3 ? 0x2e5a26 : 0x3a6a2e, x + Math.cos(a) * r * 0.8, y, z + Math.sin(a) * r * 0.8, 0, -a, 0.3);
+            piece(new THREE.OctahedronGeometry(r * 0.3, 0).scale(1, 0.3, 0.5), 0x6a3a1a, x + Math.cos(a) * r * 1.6, y + 0.04, z + Math.sin(a) * r * 1.6, 0, -a, 0); }
+          piece(new THREE.CylinderGeometry(0.05, 0.07, h, 5), 0x4a3a22, x, 0.22 + h / 2, z); } };
+      geos = [stage(seeds), stage(() => holly(4, 0.22, 0.3)), stage(() => holly(6, 0.34, 0.55)), stage(() => holly(9, 0.45, 0.8))];
     } else {
       const bush = (r, h, col, berries) => { for (const [x, z] of spots) { piece(new THREE.CylinderGeometry(0.06, 0.08, h, 5), 0x6a4a2a, x, 0.22 + h / 2, z);
           if (r) for (const [dx, dy, dz, s] of [[0, 0, 0, 1], [0.3, -0.15, 0.1, 0.75], [-0.28, -0.1, -0.15, 0.8], [0.05, 0.25, -0.2, 0.7]]) piece(new THREE.IcosahedronGeometry(r * s, 0), col, x + dx * r * 2, 0.22 + h + dy * r * 2, z + dz * r * 2);
@@ -226,8 +237,9 @@ function patchClick(pt, auto){
   }
 }
 /* what can be planted: more seed types slot in here as they are added */
-const SEEDS = [{ name: 'Wheat seeds', crop: 'Wheat', level: 1 }, { name: 'Aloe seeds', crop: 'Aloe', level: 3 }, { name: 'Mulberry seeds', crop: 'Mulberry', level: 5 }];
-var CROPS = { Wheat: { item: 'Wheat', n: [3, 5], plantXp: 8, xpEach: 15, say: 'wheat' }, Aloe: { item: 'Aloe leaf', n: [2, 4], plantXp: 10, xpEach: 18, say: 'aloe' }, Mulberry: { item: 'Mulberry leaves', n: [3, 6], plantXp: 12, xpEach: 20, say: 'mulberry' } };
+const SEEDS = [{ name: 'Wheat seeds', crop: 'Wheat', level: 1 }, { name: 'Aloe seeds', crop: 'Aloe', level: 3 }, { name: 'Mulberry seeds', crop: 'Mulberry', level: 5 }, { name: 'Dandeweft seeds', crop: 'Dandeweft', level: 1 }, { name: 'Barleaf seeds', crop: 'Barleaf', level: 8 }];
+var CROPS = { Wheat: { item: 'Wheat', n: [3, 5], plantXp: 8, xpEach: 15, say: 'wheat' }, Aloe: { item: 'Aloe leaf', n: [2, 4], plantXp: 10, xpEach: 18, say: 'aloe' }, Mulberry: { item: 'Mulberry leaves', n: [3, 6], plantXp: 12, xpEach: 20, say: 'mulberry' },
+  Dandeweft: { item: 'Dandeweft leaf', n: [2, 4], plantXp: 8, xpEach: 15, say: 'dandeweft' }, Barleaf: { item: 'Barleaf', n: [2, 4], plantXp: 14, xpEach: 35, say: 'barleaf' } };   /* the herbs: Alchemy's ingredients, XP as in Idle Tap Adventure */
 let lastPtr = { x: innerWidth / 2, y: innerHeight / 2 };
 addEventListener('pointerdown', e => { lastPtr = { x: e.clientX, y: e.clientY }; }, true);
 function plantPatch(pt, seed){
